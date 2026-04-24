@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Employee Eye Logs - AURA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+<style>
+.data-header {
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, #1e293b 100%);
+  border-bottom: 2px solid var(--primary);
+  padding: var(--spacing-lg) var(--spacing-xl);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--shadow-md);
+}
+
+.back-link {
+  color: var(--secondary);
+  text-decoration: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  transition: color 0.3s ease;
+}
+
+.back-link:hover {
+  color: var(--primary);
+}
+
+.container-data {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--spacing-xl);
+}
+
+/* Activity Stats Section */
+.activity-stats-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.stat-card {
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, #1e293b 100%);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-lg);
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 8px 16px rgba(37, 99, 235, 0.2);
+  transform: translateY(-4px);
+}
+
+.stat-icon {
+  font-size: 32px;
+  margin-bottom: var(--spacing-sm);
+}
+
+.stat-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+  margin-bottom: var(--spacing-xs);
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Filter Section */
+.filters-section {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--spacing-lg);
+  align-items: end;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.filter-label {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+}
+
+.filter-input {
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  transition: all 0.3s ease;
+}
+
+.filter-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.btn-filter {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+}
+
+.btn-filter:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(37, 99, 235, 0.3);
+}
+
+.btn-reset {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.btn-reset:hover {
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+
+/* Table Wrapper */
+.data-table-wrapper {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead {
+  background: var(--bg-tertiary);
+  position: sticky;
+  top: 0;
+}
+
+th {
+  padding: var(--spacing-lg);
+  text-align: left;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--border-color);
+}
+
+td {
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+tbody tr:hover {
+  background: rgba(37, 99, 235, 0.1);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: 20px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-low {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+}
+
+.status-medium {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+}
+
+.status-high {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.empty-state {
+  text-align: center;
+  padding: var(--spacing-2xl);
+  color: var(--text-secondary);
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: var(--spacing-lg);
+}
+
+.log-count {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  padding: var(--spacing-lg);
+  border-top: 1px solid var(--border-color);
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .container-data {
+    padding: var(--spacing-lg);
+  }
+
+  table {
+    font-size: var(--font-size-xs);
+  }
+
+  th, td {
+    padding: var(--spacing-md);
+  }
+
+  .data-header {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  .filters-section {
+    grid-template-columns: 1fr;
+  }
+
+  .activity-stats-section {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="data-header">
+  <a href="/hr_dashboard" class="back-link">⬅️ Back to HR Dashboard</a>
+  <h2 style="margin: 0;">📊 Employee Activity & Logs</h2>
+</div>
+
+<div class="container-data">
+
+  <!-- Employee Header -->
+  {% if employee %}
+  <div style="margin-bottom: var(--spacing-lg);">
+    <h3 style="margin: 0; color: var(--primary); font-size: var(--font-size-lg);">
+      👤 {{ employee.name or employee.username }}
+    </h3>
+    <small style="color: var(--text-secondary);">ID: #{{ employee.id }} | @{{ employee.username }}</small>
+  </div>
+  {% endif %}
+
+  <!-- Activity Statistics -->
+  <div class="activity-stats-section">
+    <div class="stat-card">
+      <div class="stat-icon">📋</div>
+      <div class="stat-label">Total Logs</div>
+      <div class="stat-value">{{ activity_stats.get('total_logs', 0) if activity_stats else 0 }}</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">📅</div>
+      <div class="stat-label">Activity Days</div>
+      <div class="stat-value">{{ activity_stats.get('activity_days', 0) if activity_stats else 0 }}</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">☕</div>
+      <div class="stat-label">Total Breaks</div>
+      <div class="stat-value">{{ break_stats.get('total_breaks', 0) if break_stats else 0 }}</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">⏱️</div>
+      <div class="stat-label">Break Time</div>
+      <div class="stat-value">{{ break_stats.get('total_break_time', 0) if break_stats else 0 }}m</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">👁️</div>
+      <div class="stat-label">Avg Blinks</div>
+      <div class="stat-value">{{ "%.1f"|format(activity_stats.get('avg_blink', 0) or 0) if activity_stats else 0 }}</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">📍</div>
+      <div class="stat-label">Last Activity</div>
+      <div class="stat-value" style="font-size: 14px;">
+        {% if activity_stats and activity_stats.get('last_activity') %}
+          {% set last_date = activity_stats.get('last_activity') | string %}
+          {{ last_date.split(' ')[0] }}
+        {% else %}
+          N/A
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <label class="filter-label">📅 From Date</label>
+      <input type="date" id="fromDate" class="filter-input">
+    </div>
+    
+    <div class="filter-group">
+      <label class="filter-label">🕐 From Time</label>
+      <input type="time" id="fromTime" class="filter-input">
+    </div>
+    
+    <div class="filter-group">
+      <label class="filter-label">📅 To Date</label>
+      <input type="date" id="toDate" class="filter-input">
+    </div>
+    
+    <div class="filter-group">
+      <label class="filter-label">🕐 To Time</label>
+      <input type="time" id="toTime" class="filter-input">
+    </div>
+    
+    <button class="btn-filter" onclick="applyFilters()">
+      🔍 Apply Filters
+    </button>
+    
+    <button class="btn-filter btn-reset" onclick="resetFilters()">
+      🔄 Reset
+    </button>
+  </div>
+
+  <!-- Logs Table -->
+  {% if logs %}
+  <div class="data-table-wrapper">
+    <table id="logsTable">
+      <thead>
+        <tr>
+          <th>Date & Time</th>
+          <th>Blinks</th>
+          <th>Duration</th>
+          <th>Stress Level</th>
+          <th>Redness</th>
+          <th>Darkness</th>
+          <th>Strain</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- Populated by JavaScript -->
+      </tbody>
+    </table>
+    <div class="log-count">
+      📊 Total Logs: <span id="logCount">{{ logs|length }}</span>
+    </div>
+  </div>
+  {% else %}
+  <div class="data-table-wrapper">
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <p style="margin: 0;">No monitoring logs found for this employee</p>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+// Initialize date filters with default values
+function initializeFilters() {
+  const today = new Date();
+  const sevenDaysAgo = new Date(today);
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  
+  document.getElementById('fromDate').value = sevenDaysAgo.toISOString().split('T')[0];
+  document.getElementById('toDate').value = today.toISOString().split('T')[0];
+  document.getElementById('fromTime').value = '00:00';
+  document.getElementById('toTime').value = '23:59';
+  
+  // Load initial data
+  applyFilters();
+}
+
+// Parse logs from template
+const allLogs = [
+  {% for log in logs %}
+  {
+    timestamp: "{{ log.created_at or log.log_time or '' }}",
+    blinks: {{ log.blink or 0 }},
+    duration: {{ log.duration or 0 }},
+    stress: "{{ log.stress or 'Unknown' }}",
+    redness: {{ log.redness or 0 }},
+    darkness: {{ log.darkness or 0 }},
+    strain: "{{ log.strain or 'Unknown' }}"
+  },
+  {% endfor %}
+];
+
+function getStressClass(stress) {
+  const s = stress.toLowerCase();
+  if (s.includes('low')) return 'status-low';
+  if (s.includes('medium')) return 'status-medium';
+  if (s.includes('high')) return 'status-high';
+  return '';
+}
+
+function formatDateTime(dateTimeStr) {
+  if (!dateTimeStr || dateTimeStr.trim() === '') return 'N/A';
+  try {
+    const date = new Date(dateTimeStr);
+    if (isNaN(date.getTime())) return dateTimeStr;
+    return date.toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+  } catch (e) {
+    return dateTimeStr;
+  }
+}
+
+function applyFilters() {
+  const fromDate = document.getElementById('fromDate').value;
+  const fromTime = document.getElementById('fromTime').value;
+  const toDate = document.getElementById('toDate').value;
+  const toTime = document.getElementById('toTime').value;
+  
+  if (!fromDate || !toDate) {
+    alert('Please select date range');
+    return;
+  }
+  
+  // Create datetime strings for comparison
+  const fromDateTime = new Date(`${fromDate}T${fromTime || '00:00'}`);
+  const toDateTime = new Date(`${toDate}T${toTime || '23:59'}`);
+  
+  // Filter logs - only process logs with valid timestamps
+  const filteredLogs = allLogs.filter(log => {
+    if (!log.timestamp || log.timestamp.trim() === '') return false;
+    
+    try {
+      const logDateTime = new Date(log.timestamp);
+      if (isNaN(logDateTime.getTime())) return false;
+      return logDateTime >= fromDateTime && logDateTime <= toDateTime;
+    } catch (e) {
+      return false;
+    }
+  });
+  
+  // Populate table
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  
+  if (filteredLogs.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">No logs found for selected date range</td></tr>';
+    document.getElementById('logCount').innerText = '0';
+    return;
+  }
+  
+  filteredLogs.forEach(log => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${formatDateTime(log.timestamp)}</td>
+      <td>${log.blinks}</td>
+      <td>${log.duration}s</td>
+      <td><span class="status-badge ${getStressClass(log.stress)}">${log.stress}</span></td>
+      <td>${log.redness}%</td>
+      <td>${log.darkness}%</td>
+      <td><span class="status-badge ${getStressClass(log.strain)}">${log.strain}</span></td>
+    `;
+    tbody.appendChild(row);
+  });
+  
+  document.getElementById('logCount').innerText = filteredLogs.length;
+}
+
+function resetFilters() {
+  initializeFilters();
+}
+
+// Initialize on page load
+window.addEventListener('DOMContentLoaded', initializeFilters);
+</script>
+
+</body>
+
+</html>

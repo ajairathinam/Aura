@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Employee Dashboard</title>
+
+<style>
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.5); }
+  50% { box-shadow: 0 0 30px rgba(99, 102, 241, 0.8); }
+}
+
+body{
+  margin:0;
+  background: linear-gradient(-45deg, #1a0033, #0f1341, #1a4d2e, #0d1117);
+  background-size: 400% 400%;
+  animation: gradient-shift 15s ease infinite;
+  color:white;
+  font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+}
+
+h2{
+  padding-left:20px;
+  background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 2.5em;
+  font-weight: bold;
+  text-shadow: 0 0 30px rgba(102, 126, 234, 0.3);
+  margin: 20px 0;
+}
+
+/* 🔥 BREAK TIMER */
+#breakTimerBox{
+  position:fixed;
+  top:15px;
+  right:15px;   
+  left:auto;   
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding:15px 20px;
+  border-radius:15px;
+  font-size:16px;
+  box-shadow: 0 0 20px rgba(102, 126, 234, 0.6);
+  z-index:999;
+  transition: 0.3s;
+  font-weight: bold;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  animation: float 3s ease-in-out infinite;
+}
+#breakTimerBox.active{
+  box-shadow: 0 0 30px rgba(102, 126, 234, 0.9);
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+#breakTimerBox.red{
+  box-shadow: 0 0 30px rgba(255, 87, 108, 1);
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff4757 100%);
+}
+
+.container{
+  display:flex;
+  padding:20px;
+  gap:30px;
+}
+
+.left{ 
+  width:520px; 
+  background: rgba(20, 30, 60, 0.4);
+  padding: 20px;
+  border-radius: 20px;
+  border: 2px solid rgba(102, 126, 234, 0.2);
+  backdrop-filter: blur(10px);
+}
+
+.right{
+  flex:1;
+  height:90vh;
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow: 0 0 30px rgba(102, 126, 234, 0.3);
+  opacity:0.3;
+  pointer-events:none;
+  transition:0.5s ease;
+  border: 2px solid rgba(102, 126, 234, 0.2);
+}
+.right.active{
+  opacity:1;
+  pointer-events:auto;
+  box-shadow: 0 0 40px rgba(240, 147, 251, 0.5);
+}
+
+table{
+  margin-top:15px;
+  width:100%;
+  text-align:center;
+  background: rgba(102, 126, 234, 0.1);
+  border-radius: 15px;
+  overflow: hidden;
+  border-collapse: collapse;
+}
+
+table th{
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 15px;
+  color: white;
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 0.9em;
+  letter-spacing: 1px;
+}
+
+table tr {
+  border-bottom: 1px solid rgba(102, 126, 234, 0.3);
+  transition: 0.3s;
+}
+
+table tr:hover {
+  background: rgba(102, 126, 234, 0.2);
+  transform: scale(1.02);
+}
+
+table td{
+  padding: 12px;
+  color: #fff;
+  font-weight: 500;
+}
+
+button{
+  margin-top:20px;
+  padding:15px;
+  width:100%;
+  font-size:16px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:bold;
+  transition: 0.4s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  boxshadow: 0 0 20px rgba(0,0,0,0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 25px rgba(0,0,0,0.4);
+}
+
+.break-off{ 
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff4757 100%);
+  color:white;
+  box-shadow: 0 0 20px rgba(255, 87, 108, 0.4);
+}
+
+.break-off:hover {
+  box-shadow: 0 0 30px rgba(255, 87, 108, 0.8);
+}
+
+.break-on{ 
+  background: linear-gradient(135deg, #26de81 0%, #20c997 100%);
+  color:white;
+  box-shadow: 0 0 20px rgba(38, 222, 129, 0.4);
+}
+
+.break-on:hover {
+  box-shadow: 0 0 30px rgba(38, 222, 129, 0.8);
+}
+
+/* 👁️ Eyes UI */
+.eyes{
+  display:flex;
+  justify-content:center;
+  gap:40px;
+  margin-top:40px;
+}
+
+.eye{
+  width:120px;
+  height:120px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  border-radius:50%;
+  position:relative;
+  overflow:hidden;
+  box-shadow: 0 0 30px rgba(195, 207, 226, 0.4);
+  transition: 0.3s;
+  border: 3px solid rgba(102, 126, 234, 0.3);
+  animation: glow 3s ease-in-out infinite;
+}
+
+.eyelid{
+  position:absolute;
+  width:100%;
+  height:0%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  top:0;
+  z-index:2;
+  transition:0.15s ease-in-out;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+}
+
+.pupil{
+  width:35px;
+  height:35px;
+  background: radial-gradient(circle at 30% 30%, #000, #333);
+  border-radius:50%;
+  position:absolute;
+  top:42px;
+  left:42px;
+  box-shadow: inset 0 0 5px rgba(255,255,255,0.2);
+  transition: 0.1s;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Live Eye Monitor</h2>
+
+<div style="position:absolute; top:5px; right:200px;">
+    <a href="/logout">
+        <button style="background:red; color:white; padding:10px 15px; border:none; border-radius:8px;">
+            Logout
+        </button>
+    </a>
+</div>
+
+<!-- 🔥 BREAK TIMER -->
+<div id="breakTimerBox">
+🟢 Break: <span id="breakTime">00:00</span>
+</div>
+
+<div class="container">
+
+<div class="left">
+
+<img src="/video" width="480">
+
+<table border="1" cellpadding="10">
+<tr>
+<th>Blinks</th>
+<th>Time</th>
+<th>Stress</th>
+<th>Redness</th>
+<th>Darkness</th>
+<th>Strain</th>
+</tr>
+<tr>
+<td id="blink">0</td>
+<td id="time">0</td>
+<td id="stress">N/A</td>
+<td id="redness">0</td>
+<td id="darkness">0</td>
+<td id="strain">N/A</td>
+</tr>
+</table>
+
+<button id="breakBtn" class="break-off" onclick="toggleBreak()">
+Take Break (OFF)
+</button>
+<button onclick="logout()">Logout</button>
+
+<!-- 👁️ Eyes -->
+<div class="eyes">
+  <div class="eye">
+    <div class="eyelid" id="leftEye"></div>
+    <div class="pupil"></div>
+  </div>
+  <div class="eye">
+    <div class="eyelid" id="rightEye"></div>
+    <div class="pupil"></div>
+  </div>
+</div>
+
+</div>
+
+<div class="right" id="chatBox">
+<iframe src="/chatbot" style="width:100%;height:100%;border:none;"></iframe>
+</div>
+
+</div>
+
+<script>
+
+let breakOn=false;
+let lastBlink=0;
+
+function logout(){
+  window.location.href = "/logout";
+}
+
+/* 🔥 BREAK TIMER VARS */
+let breakInterval=null;
+let breakSeconds=0;
+
+// ================= NOTIFICATION =================
+if (Notification.permission !== "granted"){
+  Notification.requestPermission();
+}
+
+function showAlert(message){
+  if(Notification.permission==="granted"){
+    new Notification("Eye Health Alert ⚠️",{body:message});
+  }else{
+    alert(message);
+  }
+}
+
+// ================= BREAK TIMER =================
+function startBreakTimer(){
+
+  const box=document.getElementById("breakTimerBox");
+  box.classList.add("active");
+
+  if(breakInterval) return;
+
+  breakInterval=setInterval(()=>{
+    breakSeconds++;
+
+    let min=Math.floor(breakSeconds/60);
+    let sec=breakSeconds%60;
+
+    document.getElementById("breakTime").innerText =
+      String(min).padStart(2,'0') + ":" + String(sec).padStart(2,'0');
+
+    if(breakSeconds===300){
+      showAlert("⏳ Break time over! Get back to work.");
+      box.classList.add("red");
+    }
+
+  },1000);
+}
+
+function stopBreakTimer(){
+
+  clearInterval(breakInterval);
+  breakInterval=null;
+  breakSeconds=0;
+
+  const box=document.getElementById("breakTimerBox");
+  box.classList.remove("active");
+  box.classList.remove("red");
+
+  document.getElementById("breakTime").innerText="00:00";
+}
+
+// ================= BREAK BUTTON =================
+async function toggleBreak(){
+
+  const btn=document.getElementById("breakBtn");
+  const chat=document.getElementById("chatBox");
+
+  if(!breakOn){
+    await fetch("/break_start",{method:"POST"});
+    btn.innerText="Take Break (ON)";
+    btn.className="break-on";
+    chat.classList.add("active");
+
+    startBreakTimer();
+
+  }else{
+    await fetch("/break_end",{method:"POST"});
+    btn.innerText="Take Break (OFF)";
+    btn.className="break-off";
+    chat.classList.remove("active");
+
+    stopBreakTimer();
+  }
+
+  breakOn=!breakOn;
+}
+
+// ================= 👁️ BLINK =================
+function animateBlink(){
+  const left=document.getElementById("leftEye");
+  const right=document.getElementById("rightEye");
+
+  left.style.height="100%";
+  right.style.height="100%";
+
+  setTimeout(()=>{
+    left.style.height="0%";
+    right.style.height="0%";
+  },150);
+}
+
+// ================= 🎨 EYE VISUAL =================
+function updateEyeVisual(redness,darkness){
+
+  const eyes=document.querySelectorAll(".eye");
+
+  let redValue=Math.min(180,redness*2);
+  let brightness=1-(darkness/120);
+  
+  // Create a colorful gradient effect
+  let hue = 200 - (redness * 0.5);
+  let saturation = 50 + (darkness * 0.3);
+
+  eyes.forEach(eye=>{
+    // Colorful gradient based on health metrics
+    const gradientColor = `hsl(${hue}, ${saturation}%, 80%)`;
+    eye.style.background=`linear-gradient(135deg, #f5f7fa 0%, ${gradientColor} 100%)`;
+    eye.style.filter=`brightness(${brightness}) saturate(1.2)`;
+    
+    // Add glow effect based on strain
+    if(darkness > 50) {
+      eye.style.boxShadow = `0 0 30px rgba(255, 107, 107, 0.6)`;
+    } else if(redValue > 100) {
+      eye.style.boxShadow = `0 0 30px rgba(255, 165, 100, 0.5)`;
+    } else {
+      eye.style.boxShadow = `0 0 30px rgba(102, 126, 234, 0.4)`;
+    }
+  });
+}
+
+// ================= FETCH =================
+async function fetchData(){
+
+ const r=await fetch('/data');
+ const d=await r.json();
+
+ document.getElementById("blink").innerText=d.blink_count;
+ document.getElementById("time").innerText=d.time_sec;
+ document.getElementById("stress").innerText=d.stress_level;
+ document.getElementById("redness").innerText=d.eye_redness;
+ document.getElementById("darkness").innerText=d.sclera_darkness;
+ document.getElementById("strain").innerText=d.strain_level;
+
+ if(d.blink_count>lastBlink){
+    animateBlink();
+ }
+ lastBlink=d.blink_count;
+
+ updateEyeVisual(d.eye_redness,d.sclera_darkness);
+
+ if(d.strain_level==="High"){
+  document.querySelectorAll(".eye").forEach(e=>{
+    e.style.boxShadow="0 0 35px rgba(255, 107, 107, 0.9)";
+    e.style.animation="glow 1.5s ease-in-out infinite";
+  });
+ }else{
+  document.querySelectorAll(".eye").forEach(e=>{
+    e.style.animation="glow 3s ease-in-out infinite";
+  });
+ }
+}
+
+// ================= SAVE =================
+async function saveMinute(){
+
+  const r=await fetch('/data');
+  const d=await r.json();
+
+  if(d.stress_level==="High"){
+      showAlert("⚠ High Stress Detected!");
+  }
+
+  if(d.strain_level==="High"){
+      showAlert("⚠ High Eye Strain!");
+  }
+
+  await fetch("/save_minute",{method:"POST"});
+
+  document.getElementById("blink").innerText=0;
+  document.getElementById("time").innerText=0;
+  document.getElementById("stress").innerText="N/A";
+  document.getElementById("redness").innerText=0;
+  document.getElementById("darkness").innerText=0;
+  document.getElementById("strain").innerText="N/A";
+}
+
+// ================= AUTO =================
+setInterval(fetchData,1000);
+
+const worker=new Worker("/static/music/timerWorker.js");
+worker.onmessage=function(e){
+    if(e.data==="check"){
+        saveMinute();
+    }
+};
+
+</script>
+
+</body>
+</html>

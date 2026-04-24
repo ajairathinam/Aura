@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Break History - AURA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+<style>
+.data-header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  padding: var(--spacing-lg) var(--spacing-xl);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.back-link {
+  color: var(--secondary);
+  text-decoration: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  transition: color 0.3s ease;
+}
+
+.back-link:hover {
+  color: var(--primary);
+}
+
+.container-data {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--spacing-xl);
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.employee-info {
+  background: var(--bg-secondary);
+  border-left: 4px solid var(--primary);
+  padding: var(--spacing-lg);
+  border-radius: var(--border-radius);
+  margin-bottom: var(--spacing-lg);
+}
+
+.employee-info h3 {
+  margin: 0;
+  color: var(--primary);
+}
+
+.data-table-wrapper {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead {
+  background: var(--bg-tertiary);
+  position: sticky;
+  top: 0;
+}
+
+th {
+  padding: var(--spacing-lg);
+  text-align: left;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--border-color);
+}
+
+td {
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+tbody tr:hover {
+  background: rgba(37, 99, 235, 0.1);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.time-badge {
+  background: rgba(6, 182, 212, 0.2);
+  color: var(--secondary);
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: 20px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.duration-badge {
+  background: rgba(37, 99, 235, 0.2);
+  color: var(--primary);
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: 20px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.empty-state {
+  text-align: center;
+  padding: var(--spacing-2xl);
+  color: var(--text-secondary);
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: var(--spacing-lg);
+}
+
+@media (max-width: 768px) {
+  .container-data {
+    padding: var(--spacing-lg);
+  }
+
+  table {
+    font-size: var(--font-size-xs);
+  }
+
+  th, td {
+    padding: var(--spacing-md);
+  }
+
+  .data-header {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="data-header">
+  <a href="/hr_dashboard" class="back-link">⬅️ Back to HR Dashboard</a>
+  <h2 style="margin: 0;">☕ Break History</h2>
+</div>
+
+<div class="container-data">
+  {% if employee %}
+  <div class="employee-info">
+    <h3>👤 {{ employee.username }}</h3>
+    <p style="margin: var(--spacing-sm) 0 0 0; color: var(--text-secondary);">Employee Break Records</p>
+  </div>
+  {% endif %}
+
+  {% if breaks %}
+  <div class="data-table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Start Time</th>
+          <th>End Time</th>
+          <th>Duration</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for break_record in breaks %}
+        <tr>
+          <td>
+            <span class="time-badge">{{ break_record.date }}</span>
+          </td>
+          <td>{{ break_record.start }}</td>
+          <td>{{ break_record.end if break_record.end else '-' }}</td>
+          <td>
+            {% if break_record.total %}
+            <span class="duration-badge">{{ break_record.total }} min</span>
+            {% else %}
+            <span style="color: var(--text-tertiary);">In Progress</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="data-table-wrapper">
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <p style="margin: 0;">No break records found for this employee</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+</body>
+
+</html>

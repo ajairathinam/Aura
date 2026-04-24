@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Activity Tracking - AURA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+<style>
+.tracking-header {
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, #1e293b 100%);
+  border-bottom: 2px solid var(--primary);
+  padding: var(--spacing-xl);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--shadow-md);
+}
+
+.back-link {
+  color: var(--secondary);
+  text-decoration: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  transition: color 0.3s ease;
+}
+
+.back-link:hover {
+  color: var(--primary);
+}
+
+.container-tracking {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--spacing-xl);
+}
+
+.filters-section {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-lg);
+  align-items: end;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.filter-label {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+}
+
+.filter-select,
+.filter-input {
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  transition: all 0.3s ease;
+}
+
+.filter-select:focus,
+.filter-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.btn-filter {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.btn-filter:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(37, 99, 235, 0.3);
+}
+
+/* Activities Grid */
+.activities-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.activity-card {
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, #1e293b 100%);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-lg);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.activity-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 12px 32px rgba(37, 99, 235, 0.2);
+  transform: translateY(-4px);
+}
+
+.activity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.activity-name {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.activity-emoji {
+  font-size: 24px;
+}
+
+.activity-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+}
+
+.stat-item {
+  background: rgba(37, 99, 235, 0.1);
+  padding: var(--spacing-md);
+  border-radius: var(--border-radius);
+  border-left: 3px solid var(--primary);
+}
+
+.stat-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--primary);
+  margin-top: var(--spacing-xs);
+}
+
+.break-item {
+  background: var(--bg-primary);
+  padding: var(--spacing-md);
+  border-radius: var(--border-radius);
+  border-left: 3px solid var(--secondary);
+  font-size: var(--font-size-sm);
+}
+
+.break-time {
+  color: var(--secondary);
+  font-weight: 600;
+}
+
+.break-duration {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* Detailed View */
+.details-section {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.section-title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  margin-bottom: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.activities-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.activities-table thead {
+  background: var(--bg-tertiary);
+}
+
+.activities-table th {
+  padding: var(--spacing-lg);
+  text-align: left;
+  font-weight: 600;
+  border-bottom: 2px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.activities-table td {
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.activities-table tbody tr:hover {
+  background: rgba(37, 99, 235, 0.05);
+}
+
+.badge {
+  display: inline-block;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: 20px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.badge-break {
+  background: rgba(6, 182, 212, 0.2);
+  color: var(--secondary);
+}
+
+.badge-eye {
+  background: rgba(37, 99, 235, 0.2);
+  color: var(--primary);
+}
+
+.stress-low {
+  color: #10b981;
+}
+
+.stress-medium {
+  color: #f59e0b;
+}
+
+.stress-high {
+  color: #ef4444;
+}
+
+.empty-state {
+  text-align: center;
+  padding: var(--spacing-2xl);
+  color: var(--text-secondary);
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: var(--spacing-lg);
+}
+
+.loading {
+  text-align: center;
+  padding: var(--spacing-2xl);
+  color: var(--text-secondary);
+}
+
+.spinner-small {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(37, 99, 235, 0.3);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .filters-section {
+    grid-template-columns: 1fr;
+  }
+
+  .activities-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .activity-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .tracking-header {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  .activities-table {
+    font-size: var(--font-size-xs);
+  }
+
+  .activities-table th,
+  .activities-table td {
+    padding: var(--spacing-md);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="tracking-header">
+  <a href="/hr_dashboard" class="back-link">⬅️ Back to HR Dashboard</a>
+  <h1 style="margin: 0;">📊 Employee Activity Tracking</h1>
+  <div></div>
+</div>
+
+<div class="container-tracking">
+  
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <label class="filter-label">📅 From Date</label>
+      <input type="date" id="fromDate" class="filter-input" value="">
+    </div>
+    
+    <div class="filter-group">
+      <label class="filter-label">📅 To Date</label>
+      <input type="date" id="toDate" class="filter-input" value="">
+    </div>
+    
+    <div class="filter-group">
+      <label class="filter-label">👤 Employee</label>
+      <select id="employeeSelect" class="filter-select">
+        <option value="">-- All Employees --</option>
+        {% for emp in employees %}
+        <option value="{{ emp.id }}">{{ emp.name if emp.name else emp.username }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    
+    <button class="btn-filter" onclick="applyFilters()">
+      🔍 Apply Filters
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div id="summarySection" class="activities-grid"></div>
+
+  <!-- Detailed View -->
+  <div id="detailedView"></div>
+
+</div>
+
+<script>
+// Initialize date inputs
+function initializeDates() {
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  
+  document.getElementById('fromDate').value = yesterday.toISOString().split('T')[0];
+  document.getElementById('toDate').value = today.toISOString().split('T')[0];
+}
+
+function formatDate(dateStr) {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function formatTime(timeStr) {
+  return timeStr.substring(0, 5);
+}
+
+async function applyFilters() {
+  const fromDate = document.getElementById('fromDate').value;
+  const toDate = document.getElementById('toDate').value;
+  const employeeId = document.getElementById('employeeSelect').value;
+  
+  if (!fromDate || !toDate) {
+    alert('Please select date range');
+    return;
+  }
+  
+  const summarySection = document.getElementById('summarySection');
+  const detailedView = document.getElementById('detailedView');
+  
+  summarySection.innerHTML = '<div class="loading"><div class="spinner-small"></div> Loading...</div>';
+  detailedView.innerHTML = '';
+  
+  try {
+    if (employeeId) {
+      // Single employee view
+      const response = await fetch(`/api/employee_activities?employee_id=${employeeId}&from_date=${fromDate}&to_date=${toDate}`);
+      const data = await response.json();
+      
+      displayEmployeeDetails(data);
+    } else {
+      // All employees summary
+      const response = await fetch(`/api/all_employees_summary?from_date=${fromDate}&to_date=${toDate}`);
+      const data = await response.json();
+      
+      displayAllEmployeesSummary(data);
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    summarySection.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><p>Error loading data. Please try again.</p></div>';
+  }
+}
+
+function displayAllEmployeesSummary(data) {
+  const summarySection = document.getElementById('summarySection');
+  summarySection.innerHTML = '';
+  
+  if (!data.employees || data.employees.length === 0) {
+    summarySection.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><div class="empty-icon">📭</div><p>No employees found</p></div>';
+    return;
+  }
+  
+  data.employees.forEach(emp => {
+    const breakTime = emp.total_break_time || 0;
+    const breakCount = emp.break_count || 0;
+    const avgStress = emp.avg_stress ? parseFloat(emp.avg_stress).toFixed(1) : 'N/A';
+    
+    const stressClass = avgStress === 'N/A' ? '' : 
+      avgStress < 40 ? 'stress-low' : 
+      avgStress < 70 ? 'stress-medium' : 'stress-high';
+    
+    const empName = emp.name || emp.username;
+    
+    const card = document.createElement('div');
+    card.className = 'activity-card';
+    card.innerHTML = `
+      <div class="activity-header">
+        <div>
+          <div class="activity-name">👤 ${empName}</div>
+          <small style="color: var(--text-secondary);">@${emp.username}</small>
+        </div>
+        <div class="activity-emoji">📊</div>
+      </div>
+      
+      <div class="activity-stats">
+        <div class="stat-item">
+          <div class="stat-label">Breaks</div>
+          <div class="stat-value">${breakCount}</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Break Time</div>
+          <div class="stat-value">${breakTime}m</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Logs</div>
+          <div class="stat-value">${emp.log_count || 0}</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Avg Stress</div>
+          <div class="stat-value ${stressClass}">${avgStress}</div>
+        </div>
+      </div>
+      
+      <button onclick="viewEmployeeDetails('${emp.id}')" style="
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border: none;
+        padding: var(--spacing-md);
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+        📋 View Details
+      </button>
+    `;
+    summarySection.appendChild(card);
+  });
+}
+
+async function viewEmployeeDetails(empId) {
+  const fromDate = document.getElementById('fromDate').value;
+  const toDate = document.getElementById('toDate').value;
+  
+  document.getElementById('employeeSelect').value = empId;
+  
+  const response = await fetch(`/api/employee_activities?employee_id=${empId}&from_date=${fromDate}&to_date=${toDate}`);
+  const data = await response.json();
+  
+  displayEmployeeDetails(data);
+}
+
+function displayEmployeeDetails(data) {
+  const summarySection = document.getElementById('summarySection');
+  const detailedView = document.getElementById('detailedView');
+  
+  const emp = data.employee;
+  
+  // Summary card
+  const totalBreaks = data.activities.filter(a => a.activity_type === 'Break').length;
+  const totalBreakTime = data.activities.reduce((sum, a) => sum + (a.duration || 0), 0);
+  
+  summarySection.innerHTML = `
+    <div class="activity-card" style="grid-column: 1/-1;">
+      <div class="activity-header">
+        <div>
+          <div class="activity-name">👤 ${emp.name}</div>
+          <small style="color: var(--text-secondary);">@${emp.username}</small>
+        </div>
+      </div>
+      <div class="activity-stats">
+        <div class="stat-item">
+          <div class="stat-label">Total Breaks</div>
+          <div class="stat-value">${totalBreaks}</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Total Break Time</div>
+          <div class="stat-value">${totalBreakTime}m</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Date Range</div>
+          <div class="stat-value" style="font-size: 14px;">${formatDate(data.date_range.from)} - ${formatDate(data.date_range.to)}</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Activity Count</div>
+          <div class="stat-value">${data.activities.length + (data.eye_metrics?.length || 0)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  // Detailed activities
+  let html = '<div class="details-section">';
+  html += '<div class="section-title">☕ Break Activities</div>';
+  
+  if (data.activities.length === 0) {
+    html += '<p style="color: var(--text-secondary);">No break activities recorded in this period.</p>';
+  } else {
+    html += '<div class="table-wrapper"><table class="activities-table"><thead><tr><th>Date</th><th>Start Time</th><th>End Time</th><th>Duration</th></tr></thead><tbody>';
+    
+    data.activities.forEach(activity => {
+      html += `<tr>
+        <td><span class="badge badge-break">${formatDate(activity.date)}</span></td>
+        <td>${formatTime(activity.start_time)}</td>
+        <td>${activity.end_time ? formatTime(activity.end_time) : '-'}</td>
+        <td><strong class="break-duration">${activity.duration || '-'} min</strong></td>
+      </tr>`;
+    });
+    
+    html += '</tbody></table></div>';
+  }
+  
+  html += '</div>';
+  
+  // Eye metrics
+  if (data.eye_metrics && data.eye_metrics.length > 0) {
+    html += '<div class="details-section">';
+    html += '<div class="section-title">👁️ Eye Metrics Summary</div>';
+    html += '<div class="table-wrapper"><table class="activities-table"><thead><tr><th>Date</th><th>Logs</th><th>Avg Stress</th><th>Avg Redness</th><th>Strain Level</th><th>Duration</th></tr></thead><tbody>';
+    
+    data.eye_metrics.forEach(metric => {
+      const stressLevel = metric.avg_stress ? parseFloat(metric.avg_stress).toFixed(1) : 'N/A';
+      const stressClass = stressLevel === 'N/A' ? '' :
+        stressLevel < 40 ? 'stress-low' :
+        stressLevel < 70 ? 'stress-medium' : 'stress-high';
+      
+      html += `<tr>
+        <td><span class="badge badge-eye">${formatDate(metric.date)}</span></td>
+        <td>${metric.log_count}</td>
+        <td><strong class="${stressClass}">${stressLevel}</strong></td>
+        <td>${metric.avg_redness ? parseFloat(metric.avg_redness).toFixed(1) : 'N/A'}</td>
+        <td>${metric.strain_level ? parseFloat(metric.strain_level).toFixed(1) : 'N/A'}</td>
+        <td>${metric.total_duration ? parseFloat(metric.total_duration).toFixed(0) : 'N/A'}</td>
+      </tr>`;
+    });
+    
+    html += '</tbody></table></div>';
+    html += '</div>';
+  }
+  
+  detailedView.innerHTML = html;
+}
+
+// Initialize on load
+window.addEventListener('DOMContentLoaded', () => {
+  initializeDates();
+  applyFilters();
+});
+</script>
+
+</body>
+</html>

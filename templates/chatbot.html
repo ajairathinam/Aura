@@ -1,0 +1,1382 @@
+<!-- chatbot.html -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Wellbeing AI</title>
+<style>
+body{
+margin:0;
+font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+background:linear-gradient(135deg, #0f172a 0%, #1a2847 100%);
+color:#e2e8f0;
+display:flex;
+flex-direction:column;
+height:100vh;
+}
+
+header{
+padding:20px;
+background:linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+font-size:20px;
+font-weight:600;
+letter-spacing:0.5px;
+border-bottom:2px solid #0ea5e9;
+box-shadow:0 4px 12px rgba(0,0,0,0.3);
+}
+
+.chat{
+flex:1;
+overflow-y:auto;
+padding:20px;
+}
+
+.msg{
+margin-bottom:12px;
+animation:fade 0.3s ease-in-out;
+padding:12px 16px;
+border-radius:10px;
+max-width:80%;
+word-wrap:break-word;
+}
+
+.bot{
+color:#e2e8f0;
+background:#334155;
+border-left:4px solid #0ea5e9;
+margin-right:auto;
+}
+
+.user{
+color:#e2e8f0;
+background:#0ea5e9;
+border-left:4px solid #06b6d4;
+margin-left:auto;
+text-align:right;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+/* Scrollbar styling */
+.chat::-webkit-scrollbar{
+width:8px;
+}
+
+.chat::-webkit-scrollbar-track{
+background:#0f172a;
+}
+
+.chat::-webkit-scrollbar-thumb{
+background:#0ea5e9;
+border-radius:4px;
+}
+
+.chat::-webkit-scrollbar-thumb:hover{
+background:#06b6d4;
+}
+
+.input-area{
+display:flex;
+padding:16px;
+background:linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+gap:10px;
+border-top:1px solid #334155;
+}
+
+textarea{
+flex:1;
+background:#334155;
+border:2px solid #475569;
+color:#e2e8f0;
+padding:12px 16px;
+border-radius:10px;
+resize:none;
+font-family:inherit;
+font-size:14px;
+transition:all 0.2s;
+}
+
+textarea:focus{
+outline:none;
+border-color:#0ea5e9;
+box-shadow:0 0 8px rgba(14, 165, 233, 0.2);
+background:#3f475d;
+}
+
+button{
+margin-left:0;
+background:linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+border:none;
+color:white;
+padding:12px 24px;
+border-radius:10px;
+cursor:pointer;
+font-weight:600;
+transition:all 0.2s;
+font-size:14px;
+}
+
+button:hover{
+transform:translateY(-2px);
+box-shadow:0 8px 16px rgba(14, 165, 233, 0.3);
+}
+
+button:active{
+transform:translateY(0);
+}
+
+.tools{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+padding:14px;
+background:linear-gradient(135deg, #0f172a 0%, #1a2847 100%);
+border-top:1px solid #334155;
+border-bottom:1px solid #334155;
+}
+
+.tools button{
+background:linear-gradient(135deg, #475569 0%, #334155 100%);
+font-size:11px;
+padding:8px 12px;
+border:1px solid #64748b;
+transition:all 0.2s;
+}
+
+.tools button:hover{
+background:linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+border-color:#0ea5e9;
+box-shadow:0 4px 8px rgba(14, 165, 233, 0.2);
+}
+
+.overlay{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.95);
+display:none;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+backdrop-filter:blur(4px);
+}
+
+.overlay.active{display:flex;}
+
+.overlay h2{
+color:#0ea5e9;
+font-size:24px;
+margin-bottom:20px;
+text-align:center;
+}
+
+.overlay p{
+color:#cbd5e1;
+}
+
+.close-btn{
+margin-top:20px;
+background:linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+padding:10px 30px;
+}
+
+.close-btn:hover{
+background:linear-gradient(135deg, #dd2c2c 0%, #b91c1c 100%);
+}
+
+/* Header Stats */
+.header-stats{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:14px 16px;
+background:linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+font-size:13px;
+border-bottom:2px solid #0ea5e9;
+gap:15px;
+}
+
+.stat-item{
+display:flex;
+align-items:center;
+gap:6px;
+padding:6px 12px;
+background:#334155;
+border-radius:8px;
+font-weight:500;
+border-left:3px solid #0ea5e9;
+}
+
+/* Achievements */
+.achievements-display{
+display:flex;
+gap:6px;
+flex-wrap:wrap;
+}
+
+.badge{
+font-size:18px;
+cursor:pointer;
+transition:transform 0.2s;
+padding:4px 8px;
+background:#334155;
+border-radius:8px;
+}
+
+.badge:hover{
+transform:scale(1.15);
+}
+
+/* Stats Grid */
+.stats-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
+gap:12px;
+padding:20px;
+background:#1e293b;
+border-radius:12px;
+margin:20px;
+border:1px solid #334155;
+}
+
+.stat-box{
+background:linear-gradient(135deg, #334155 0%, #1e293b 100%);
+padding:18px;
+border-radius:10px;
+text-align:center;
+border:1px solid #475569;
+transition:all 0.2s;
+}
+
+.stat-box:hover{
+transform:translateY(-4px);
+border-color:#0ea5e9;
+box-shadow:0 8px 16px rgba(14, 165, 233, 0.1);
+}
+
+.stat-value{
+font-size:28px;
+font-weight:700;
+color:#0ea5e9;
+}
+
+.stat-label{
+font-size:12px;
+color:#94a3b8;
+margin-top:8px;
+font-weight:500;
+}
+
+/* Mini games */
+.game-grid{
+display:grid;
+grid-template-columns:repeat(2, 1fr);
+gap:12px;
+}
+
+.game-btn{
+padding:16px;
+background:linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%) !important;
+text-align:center;
+font-size:13px;
+border:1px solid #0ea5e9 !important;
+font-weight:600;
+transition:all 0.2s;
+}
+
+.game-btn:hover{
+box-shadow:0 6px 14px rgba(14, 165, 233, 0.3) !important;
+transform:translateY(-2px) !important;
+}
+
+/* Affirmation */
+.affirmation-box{
+text-align:center;
+padding:32px;
+background:linear-gradient(135deg, #0f472a 0%, #0a2f1f 100%);
+border-radius:12px;
+margin:20px;
+font-size:18px;
+font-style:italic;
+color:#4ade80;
+border:2px solid #10b981;
+font-weight:500;
+line-height:1.6;
+}
+
+/* Breathing Circle */
+.breath-circle{
+margin:20px auto;
+}
+
+.timer{
+font-size:36px;
+margin:15px;
+font-weight:600;
+color:#0ea5e9;
+}
+
+/* Sound toggle */
+.sound-toggle{
+position:fixed;
+bottom:20px;
+right:20px;
+width:56px;
+height:56px;
+background:linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+border:none;
+border-radius:50%;
+color:white;
+font-size:22px;
+cursor:pointer;
+z-index:999;
+transition:all 0.2s;
+box-shadow:0 6px 16px rgba(14, 165, 233, 0.3);
+}
+
+.sound-toggle:hover{
+transform:scale(1.1);
+box-shadow:0 8px 20px rgba(14, 165, 233, 0.4);
+}
+
+.sound-toggle:active{
+transform:scale(0.95);
+}
+
+</style>
+</head>
+<body>
+
+<header>🧠 Wellbeing AI Assistant</header>
+
+<div class="header-stats">
+<div class="stat-item">
+🔥 Streak: <span id="streakCount">0</span> days
+</div>
+<div class="stat-item">
+⭐ Score: <span id="totalScore">0</span>
+</div>
+<div class="achievements-display" id="achievementsDisplay"></div>
+<button onclick="showStats()" style="background:#10b981;margin-left:auto;font-size:12px;padding:5px 10px;">📊 Stats</button>
+</div>
+
+<div class="tools">
+<button onclick="quick('breath')">Breathing</button>
+<button onclick="quick('focus')">Focus Timer</button>
+<button onclick="quick('music')">Music</button>
+<button onclick="quick('memory')">Memory</button>
+<button onclick="quick('reaction')">Reaction</button>
+<button onclick="quick('joke')">Joke</button>
+<button onclick="quick('affirmation')">✨ Affirmation</button>
+<button onclick="quick('quickclick')">⚡ Quick Click</button>
+<button onclick="quick('mathchallenge')">🔢 Math Game</button>
+</div>
+
+<div class="chat" id="chat"></div>
+
+<div class="input-area">
+<textarea id="input" placeholder="Talk to your AI..."></textarea>
+<button onclick="send()">Send</button>
+</div>
+
+<!-- Overlay -->
+<div id="overlay" class="overlay">
+<div id="overlayContent"></div>
+<button class="close-btn" onclick="closeOverlay()">Close</button>
+</div>
+
+<button class="sound-toggle" onclick="toggleSound()" title="Toggle sound">🔊</button>
+
+<script>
+    
+const chat=document.getElementById("chat")
+const input=document.getElementById("input")
+const overlay=document.getElementById("overlay")
+const overlayContent=document.getElementById("overlayContent")
+
+let fatigue=0
+let soundEnabled=localStorage.getItem("soundEnabled")!=="false"
+let activeIntervals=[]
+let activeTimeouts=[]
+
+// ==================== STORAGE & TRACKING ====================
+function initializeApp(){
+    loadStreak()
+    loadScore()
+    updateAchievements()
+}
+
+function loadStreak(){
+    const lastDate=localStorage.getItem("lastVisit")
+    const today=new Date().toDateString()
+    let streak=parseInt(localStorage.getItem("streak"))||0
+    
+    if(lastDate!==today){
+        if(lastDate){
+            const last=new Date(lastDate)
+            const now=new Date()
+            const diff=(now-last)/(1000*60*60*24)
+            if(diff<=1) streak+=1
+            else streak=1
+        } else streak=1
+        localStorage.setItem("lastVisit",today)
+        localStorage.setItem("streak",streak)
+    }
+    document.getElementById("streakCount").innerText=streak
+}
+
+function loadScore(){
+    const score=parseInt(localStorage.getItem("totalScore"))||0
+    document.getElementById("totalScore").innerText=score
+}
+
+function addScore(points=10){
+    let score=parseInt(localStorage.getItem("totalScore"))||0
+    score+=points
+    localStorage.setItem("totalScore",score)
+    document.getElementById("totalScore").innerText=score
+    checkAchievements()
+}
+
+function checkAchievements(){
+    const score=parseInt(localStorage.getItem("totalScore"))||0
+    const streak=parseInt(localStorage.getItem("streak"))||0
+    let achievements=JSON.parse(localStorage.getItem("achievements"))||{}
+    
+    // Score based
+    if(score>=100&&!achievements.century) achievements.century=true
+    if(score>=500&&!achievements.superstar) achievements.superstar=true
+    if(score>=1000&&!achievements.legend) achievements.legend=true
+    
+    // Streak based
+    if(streak>=7&&!achievements.weekwarrior) achievements.weekwarrior=true
+    if(streak>=30&&!achievements.monthmaster) achievements.monthmaster=true
+    
+    localStorage.setItem("achievements",JSON.stringify(achievements))
+    updateAchievements()
+}
+
+function updateAchievements(){
+    const achievements=JSON.parse(localStorage.getItem("achievements"))||{}
+    const badges={
+        century:"🏆",
+        superstar:"⭐",
+        legend:"👑",
+        weekwarrior:"🔥",
+        monthmaster:"💎"
+    }
+    
+    const display=document.getElementById("achievementsDisplay")
+    display.innerHTML=""
+    for(let key in achievements){
+        if(achievements[key]){
+            const badge=document.createElement("span")
+            badge.className="badge"
+            badge.title=key
+            badge.innerText=badges[key]||"🎖️"
+            display.appendChild(badge)
+        }
+    }
+}
+
+function playSound(type){
+    if(!soundEnabled) return
+    const audioContext=new(window.AudioContext||window.webkitAudioContext)()
+    const oscillator=audioContext.createOscillator()
+    const gain=audioContext.createGain()
+    
+    oscillator.connect(gain)
+    gain.connect(audioContext.destination)
+    
+    if(type==="success"){
+        oscillator.frequency.value=800
+        gain.gain.setValueAtTime(0.3,audioContext.currentTime)
+        gain.gain.exponentialRampToValueAtTime(0.01,audioContext.currentTime+0.1)
+        oscillator.start(audioContext.currentTime)
+        oscillator.stop(audioContext.currentTime+0.1)
+    } else if(type==="click"){
+        oscillator.frequency.value=600
+        gain.gain.setValueAtTime(0.2,audioContext.currentTime)
+        gain.gain.exponentialRampToValueAtTime(0.01,audioContext.currentTime+0.05)
+        oscillator.start(audioContext.currentTime)
+        oscillator.stop(audioContext.currentTime+0.05)
+    }
+}
+
+function toggleSound(){
+    soundEnabled=!soundEnabled
+    localStorage.setItem("soundEnabled",soundEnabled)
+    document.querySelector(".sound-toggle").innerText=soundEnabled?"🔊":"🔇"
+    bot(soundEnabled?"Sound ON 🔊":"Sound OFF 🔇")
+}
+
+function showStats(){
+    const score=parseInt(localStorage.getItem("totalScore"))||0
+    const streak=parseInt(localStorage.getItem("streak"))||0
+    const data=JSON.parse(localStorage.getItem("sessionData"))||{}
+    const achievements=JSON.parse(localStorage.getItem("achievements"))||{}
+    
+    const achievementCount=Object.values(achievements).filter(v=>v).length
+    const totalActivities=(data.breathCount||0)+(data.gamesPlayed||0)
+    
+    openOverlay(`
+        <h2>📊 Your Stats Dashboard</h2>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-value">${score}</div>
+                <div class="stat-label">⭐ Total Score</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">${streak}</div>
+                <div class="stat-label">🔥 Day Streak</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">${data.breathCount||0}</div>
+                <div class="stat-label">🌬️ Breathing</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">${data.gamesPlayed||0}</div>
+                <div class="stat-label">🎮 Games Played</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">${totalActivities}</div>
+                <div class="stat-label">📈 Total Activities</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">${achievementCount}</div>
+                <div class="stat-label">🏆 Achievements</div>
+            </div>
+        </div>
+        <div style="margin-top:20px;padding:15px;background:#1e293b;border-radius:8px;text-align:center;">
+            <p style="margin:0;font-size:14px;color:#94a3b8;">Keep it up! Complete more activities to unlock achievements 🎯</p>
+        </div>
+    `)
+}
+
+function trackSession(type){
+    let data=JSON.parse(localStorage.getItem("sessionData"))||{}
+    if(type==="breath") data.breathCount=(data.breathCount||0)+1
+    if(type==="game") data.gamesPlayed=(data.gamesPlayed||0)+1
+    localStorage.setItem("sessionData",JSON.stringify(data))
+}
+
+// ==================== AFFIRMATIONS ====================
+function startAffirmation(){
+    const affirmations=[
+        "You are doing amazing! Keep going 💪",
+        "This is a great day to be productive ✨",
+        "Your mental health matters 🧠❤️",
+        "You deserve rest and relaxation 😌",
+        "Every small step counts 🚶",
+        "You got this! 🌟",
+        "Take a deep breath, you're doing great 🌬️",
+        "Your wellbeing is a priority 💎",
+        "Be kind to yourself today 🤗",
+        "Progress over perfection ✅"
+    ]
+    
+    const msg=affirmations[Math.floor(Math.random()*affirmations.length)]
+    openOverlay(`
+        <div class="affirmation-box">
+            ${msg}
+        </div>
+        <button onclick="closeOverlay()" style="margin-top:20px;">Thanks! 🙏</button>
+    `)
+    bot("Daily affirmation: "+msg)
+    addScore(5)
+    playSound("success")
+}
+
+// ==================== QUICK CLICK GAME ====================
+function startQuickClick(){
+    openOverlay(`
+        <h2>⚡ Quick Click Challenge</h2>
+        <p>Click the targets as fast as you can! 30 seconds.</p>
+        <div id="gameArea" style="width:300px;height:300px;border:2px solid #38bdf8;position:relative;margin:20px auto;background:#1e293b;border-radius:10px;overflow:hidden;"></div>
+        <p>Score: <b id="clickScore">0</b></p>
+        <p id="clickTimer"></p>
+    `)
+    
+    let score=0
+    let timeLeft=30
+    const area=document.getElementById("gameArea")
+    const scoreEl=document.getElementById("clickScore")
+    const timerEl=document.getElementById("clickTimer")
+    
+    timerEl.innerText=timeLeft+"s"
+    
+    function createTarget(){
+        const target=document.createElement("div")
+        target.style.width="40px"
+        target.style.height="40px"
+        target.style.background="#38bdf8"
+        target.style.borderRadius="50%"
+        target.style.position="absolute"
+        target.style.cursor="pointer"
+        target.style.left=Math.random()*260+"px"
+        target.style.top=Math.random()*260+"px"
+        target.style.transition="all 0.2s"
+        
+        target.onclick=(e)=>{
+            e.stopPropagation()
+            score++
+            scoreEl.innerText=score
+            playSound("click")
+            target.remove()
+            createTarget()
+        }
+        
+        area.appendChild(target)
+    }
+    
+    createTarget()
+    
+    const interval=setInterval(()=>{
+        timeLeft--
+        timerEl.innerText=timeLeft+"s"
+        if(timeLeft<=0){
+            clearInterval(interval)
+            area.innerHTML=""
+            bot(`Quick Click: ${score} targets! 🎯`)
+            addScore(Math.min(score,50))
+            playSound("success")
+        }
+    },1000)
+    
+    trackSession("game")
+}
+
+// ==================== MATH CHALLENGE ====================
+function startMathChallenge(){
+    // Step 1: Show difficulty selection
+    openOverlay(`
+        <h2>🔢 Math Game</h2>
+        <p style="margin-bottom:30px;color:#94a3b8;">Choose your difficulty level:</p>
+        <div style="
+            display:grid;
+            grid-template-columns:repeat(3, 1fr);
+            gap:15px;
+            margin:20px auto;
+            max-width:400px;
+        ">
+            <button onclick="startMathGame('easy')" style="background:linear-gradient(135deg, #22c55e 0%, #16a34a 100%);padding:20px;font-size:16px;font-weight:bold;">
+                ⭐ Easy
+            </button>
+            <button onclick="startMathGame('medium')" style="background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%);padding:20px;font-size:16px;font-weight:bold;">
+                ⭐⭐ Medium
+            </button>
+            <button onclick="startMathGame('hard')" style="background:linear-gradient(135deg, #ef4444 0%, #dc2626 100%);padding:20px;font-size:16px;font-weight:bold;">
+                ⭐⭐⭐ Hard
+            </button>
+        </div>
+    `)
+}
+
+window.startMathGame=(difficulty)=>{
+    let numRange, numProblems, pointsPerCorrect
+    
+    // Set parameters based on difficulty
+    if(difficulty==="easy"){
+        numRange=10
+        numProblems=5
+        pointsPerCorrect=10
+    } else if(difficulty==="medium"){
+        numRange=20
+        numProblems=7
+        pointsPerCorrect=20
+    } else {
+        numRange=50
+        numProblems=8
+        pointsPerCorrect=30
+    }
+    
+    const problems=generateProblems(numProblems, numRange)
+    let current=0
+    let correct=0
+    let totalPoints=0
+    
+    function generateProblems(count, range){
+        const probs=[]
+        for(let i=0;i<count;i++){
+            const a=Math.floor(Math.random()*range)+1
+            const b=Math.floor(Math.random()*range)+1
+            const op=["+","-","*"][Math.floor(Math.random()*3)]
+            let answer
+            if(op==="+") answer=a+b
+            else if(op==="-") answer=Math.abs(a-b)
+            else answer=a*b
+            
+            probs.push({q:`${a} ${op} ${b}`,a:answer})
+        }
+        return probs
+    }
+    
+    function generateOptions(correctAnswer){
+        const options=[correctAnswer]
+        // Generate 3 wrong options
+        while(options.length<4){
+            const wrong=correctAnswer+Math.floor((Math.random()-0.5)*40)
+            if(!options.includes(wrong) && wrong!==correctAnswer){
+                options.push(wrong)
+            }
+        }
+        // Shuffle options
+        return options.sort(()=>Math.random()-0.5)
+    }
+    
+    function showProblem(){
+        if(current>=problems.length){
+            openOverlay(`
+                <h2>✅ Math Game Complete!</h2>
+                <p style="font-size:20px;margin:20px;">Score: <b style="color:#22c55e;">${correct}/${problems.length}</b></p>
+                <p style="font-size:18px;">Points: <b style="color:#0ea5e9;">${totalPoints}</b></p>
+                <button onclick="closeOverlay()">Close</button>
+            `)
+            bot(`Math Challenge (${difficulty}): ${correct}/${problems.length} correct! 🎓 Points: ${totalPoints}`)
+            addScore(totalPoints)
+            playSound("success")
+            trackSession("game")
+            return
+        }
+        
+        const prob=problems[current]
+        const options=generateOptions(prob.a)
+        
+        let optionsHTML=''
+        options.forEach((opt,idx)=>{
+            optionsHTML+=`<button onclick="checkMathAnswer(${prob.a},${opt})" style="
+                display:block;
+                width:100%;
+                margin:10px 0;
+                padding:15px;
+                background:linear-gradient(135deg, #475569 0%, #334155 100%);
+                color:#e2e8f0;
+                border:2px solid #64748b;
+                border-radius:10px;
+                font-size:16px;
+                cursor:pointer;
+                transition:all 0.2s;
+                font-weight:500;
+            " id="opt${idx}" onmouseover="this.style.borderColor='#0ea5e9'" onmouseout="this.style.borderColor='#64748b'">${opt}</button>`
+        })
+        
+        openOverlay(`
+            <h2>🔢 Math Game (${difficulty})</h2>
+            <p style="color:#cbd5e1;margin-bottom:5px;">Question ${current+1} of ${problems.length}</p>
+            <p style="font-size:24px;margin:30px;font-weight:bold;color:#0ea5e9;">${prob.q} = ?</p>
+            <div style="max-width:300px;margin:0 auto;">
+                ${optionsHTML}
+            </div>
+            <p style="text-align:center;margin-top:20px;color:#94a3b8;">Points: ${totalPoints} | Correct: ${correct}</p>
+        `)
+    }
+    
+    window.checkMathAnswer=(correctAns,selected)=>{
+        const buttons=document.querySelectorAll("button[id^='opt']")
+        buttons.forEach(btn=>btn.onclick=null) // Disable all buttons
+        
+        if(selected===correctAns){
+            // Correct answer - show green
+            event.target.style.background='linear-gradient(135deg, #22c55e 0%, #16a34a 100%)'
+            event.target.style.borderColor='#10b981'
+            event.target.style.color='white'
+            correct++
+            totalPoints+=pointsPerCorrect
+            playSound("success")
+            setTimeout(()=>{
+                current++
+                showProblem()
+            },1500)
+        } else {
+            // Wrong answer - show red and correct answer in green
+            event.target.style.background='linear-gradient(135deg, #ef4444 0%, #dc2626 100%)'
+            event.target.style.borderColor='#dc2626'
+            event.target.style.color='white'
+            
+            // Show correct answer in green
+            buttons.forEach(btn=>{
+                if(parseInt(btn.innerText)===correctAns){
+                    btn.style.background='linear-gradient(135deg, #22c55e 0%, #16a34a 100%)'
+                    btn.style.borderColor='#10b981'
+                    btn.style.color='white'
+                }
+            })
+            playSound("error")
+            setTimeout(()=>{
+                current++
+                showProblem()
+            },2000)
+        }
+    }
+    
+    showProblem()
+}
+
+
+
+function bot(text){
+const div=document.createElement("div")
+div.className="msg bot"
+div.innerHTML="🤖 "+text
+chat.appendChild(div)
+chat.scrollTop=chat.scrollHeight
+}
+
+function user(text){
+const div=document.createElement("div")
+div.className="msg user"
+div.innerHTML="🧑 "+text
+chat.appendChild(div)
+chat.scrollTop=chat.scrollHeight
+}
+
+function send(){
+if(!input.value.trim()) return
+user(input.value)
+process(input.value.toLowerCase())
+input.value=""
+}
+
+function quick(text){
+user(text)
+process(text)
+}
+
+function process(text){
+    fatigue+=0.5
+
+    if(text.includes("stress")||text.includes("tired") || text.includes("breath") || text.includes("breathing")){
+        bot("You seem stressed. Let’s try breathing.")
+        startBreathing()
+    }
+    else if(text.includes("music")){
+        startMusic()
+    }
+    else if(text.includes("focus")){
+        startFocus()
+    }
+    else if(text.includes("memory")){
+        startMemory()
+        trackSession("game")
+    }
+    else if(text.includes("reaction")){
+        startReaction()
+        trackSession("game")
+    }
+    else if(text.includes("journal")){
+        startJournal()
+    }
+    else if(text.includes("meditate")){
+        startMeditation()
+    }
+    else if(text.includes("joke")){
+        tellJoke()
+        addScore(3)
+    }
+    else if(text.includes("affirmation")){
+        startAffirmation()
+    }
+    else if(text.includes("quickclick")){
+        startQuickClick()
+    }
+    else if(text.includes("mathchallenge")){
+        startMathChallenge()
+    }
+    else{
+        bot("here is your AI for wellbeing and mental health support.")
+    }
+}
+
+function openOverlay(content){
+overlayContent.innerHTML=content
+overlay.classList.add("active")
+}
+
+function closeOverlay(){
+// Stop all active timers and intervals
+activeIntervals.forEach(id=>clearInterval(id))
+activeTimeouts.forEach(id=>clearTimeout(id))
+activeIntervals=[]
+activeTimeouts=[]
+
+// Stop speech
+speechSynthesis.cancel()
+
+// Stop any audio
+const audios=document.querySelectorAll("audio")
+audios.forEach(a=>{a.pause();a.currentTime=0})
+
+overlay.classList.remove("active")
+overlayContent.innerHTML=""
+}
+
+/* Breathing */
+function startBreathing() {
+    openOverlay(`
+        <h2>Close your eyes 🌙</h2>
+        <div class="breath-circle" id="breathCircle"></div>
+        <div class="timer" id="breatheTimer">Get Ready</div>
+    `);
+
+    const steps = [
+        { text: "Breathe In 🌬️", duration: 5 },
+        { text: "Hold 🫀", duration: 3 },
+        { text: "Breathe Out 🌫️", duration: 5 }
+    ];
+
+    const circle = document.getElementById("breathCircle");
+    const timer = document.getElementById("breatheTimer");
+
+    // Circle styles
+    circle.style.width = "150px";
+    circle.style.height = "150px";
+    circle.style.border = "4px solid #38bdf8";
+    circle.style.borderRadius = "50%";
+    circle.style.margin = "20px auto";
+    circle.style.transition = "all 1s ease-in-out";
+
+    let stepIndex = 0;
+
+    // Function to speak text
+    function speak(text) {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1;
+        speechSynthesis.speak(utter);
+    }
+
+    function nextStep() {
+        if (stepIndex >= steps.length) {
+            bot("Breathing session completed. 😌");
+            speak("Well done! You can open your eyes now.");
+            trackSession("breath")
+            addScore(5)
+            playSound("success")
+            closeOverlay();
+            return;
+        }
+
+        let step = steps[stepIndex];
+        timer.innerText = step.text + ` (${step.duration}s)`;
+
+        speak(step.text);
+
+        if (step.text.includes("In")) {
+            circle.style.transform = "scale(1.5)";
+        } else if (step.text.includes("Out")) {
+            circle.style.transform = "scale(0.5)";
+        } else {
+            circle.style.transform = "scale(1)";
+        }
+
+        let t = step.duration;
+        const interval = setInterval(() => {
+            t--;
+            timer.innerText = step.text + ` (${t}s)`;
+            if (t <= 0) {
+                clearInterval(interval);
+                activeIntervals = activeIntervals.filter(id => id !== interval);
+                stepIndex++;
+                nextStep();
+            }
+        }, 1000);
+        
+        activeIntervals.push(interval);
+    }
+
+    speak("Close your eyes and get ready");
+    const timeout = setTimeout(nextStep, 2000);
+    activeTimeouts.push(timeout);
+}
+
+/* Focus Timer */
+// function startFocus(){
+// openOverlay("<h2>Focus Mode 🎯</h2><div class='timer' id='focusTimer'>25:00</div>")
+// let total=1500
+// let interval=setInterval(()=>{
+// total--
+// let min=Math.floor(total/60)
+// let sec=total%60
+// document.getElementById("focusTimer").innerText=min+":"+String(sec).padStart(2,'0')
+// if(total<=0){clearInterval(interval);bot("Focus session complete!")}
+// },1000)
+// }
+function startFocus() { 
+    // Generate a random target time between 5 and 15 seconds
+    const targetTime = (Math.random() * 10 + 5).toFixed(2);
+    openOverlay( `<h2>Focus Challenge 🎯</h2> <p>Target Time: <b id="targetTime">${targetTime}</b> seconds</p> <div class="timer" id="focusTimer">3</div> <button id="stopBtn" style="display:none;">Stop</button> <p id="result"></p>` );
+    const timerEl = document.getElementById("focusTimer");
+    const stopBtn = document.getElementById("stopBtn");
+    const resultEl = document.getElementById("result");
+    let countdown = 3; // Step 1: 3..2..1 countdown
+    const countdownInterval = setInterval(() => {
+        countdown--;
+        if (countdown > 0) {
+            timerEl.innerText = countdown;
+        } else {
+            clearInterval(countdownInterval);
+            timerEl.innerText = "0.00";
+            startTimer();
+        }
+    }, 1000);
+
+    function startTimer() {
+        let startTime = Date.now();
+        timerEl.innerText = "0.00";
+        stopBtn.style.display = "inline-block";
+        // Update timer every 10ms
+        const interval = setInterval(() => {
+            let elapsed = (Date.now() - startTime) / 1000;
+            timerEl.innerText = elapsed.toFixed(2);
+        }, 10);
+        // Stop button logic
+        stopBtn.onclick = () => {
+            clearInterval(interval);
+            const stoppedTime = parseFloat(timerEl.innerText);
+            const difference = Math.abs(stoppedTime - targetTime).toFixed(2);
+            resultEl.innerHTML = `You stopped at <b>${stoppedTime}</b> seconds.<br>Target was <b>${targetTime}</b> seconds.<br>Difference: <b>${difference}</b> seconds.`;
+            stopBtn.style.display = "none";
+            bot("Focus game completed! 😎 Try again to improve your timing.");
+        };
+    }
+}
+
+let songs = [
+    "/static/music/Kathala Kannala.mpeg",
+    "/static/music/Thendral.mp3.mpeg",
+    "/static/music/Rain.mpeg",
+    "/static/music/Nature's love.mpeg",
+    "/static/music/feel good.mpeg"
+];
+
+let currentSong = 0;
+let player;
+
+/*music*/
+
+function startMusic(){
+openOverlay(`
+<div class="music-box">
+  <h2>Relax Music 🎵</h2>
+
+  <audio id="player" controls></audio>
+
+  <div class="controls">
+    <button onclick="prevSong()">⏮ Prev</button>
+    <button onclick="toggleLoop()">🔁 Loop</button>
+    <button onclick="nextSong()">⏭ Next</button>
+  </div>
+
+  <ul id="playlist">
+    <li onclick="playSong(0)">Kathala Kannala</li>
+    <li onclick="playSong(0)">🌿 Thendral</li>
+    <li onclick="playSong(1)">🌧 Rain</li>
+    <li onclick="playSong(2)">🌳 Nature's love</li>
+    <li onclick="playSong(3)">😊 Feel Good</li>
+  </ul>
+</div>
+`);
+
+player = document.getElementById("player");
+playSong(0);
+}
+
+function playSong(index){
+    currentSong = index;
+    player.src = songs[index];
+    player.play();
+}
+
+function nextSong(){
+    currentSong = (currentSong + 1) % songs.length;
+    playSong(currentSong);
+}
+
+function prevSong(){
+    currentSong = (currentSong - 1 + songs.length) % songs.length;
+    playSong(currentSong);
+}
+
+function toggleLoop(){
+    player.loop = !player.loop;
+    alert(player.loop ? "Loop ON 🔁" : "Loop OFF");
+}
+
+
+function tellJoke(){
+    const jokes = [
+
+        // 😂 Tamil (Tanglish for easy read)
+        {type:"text", content:"En friend diet start pannaan… ippo food ah paathaale emotional aaguran 😂"},
+        {type:"text", content:"Exam ku padikala… but hall la pona udane brain restart aagiduchu 😭"},
+        {type:"text", content:"Naan gym join panninen… but gym than enna avoid panrathu 💀"},
+        {type:"text", content:"Alarm set panren… morning la alarm ah tha off panren, life ah illa 😴"},
+        {type:"text", content:"Network illa na life stop… but homework iruntha network full ah irukum 🤡"},
+
+        // 😄 Simple English
+        {type:"text", content:"I told my phone to sleep… now it’s on airplane mode ✈️"},
+        {type:"text", content:"I opened my laptop… it opened my problems too 😭"},
+        {type:"text", content:"I study for 5 minutes… reward myself with 2 hours break 😎"},
+        {type:"text", content:"My brain has too many tabs open 🤯"},
+        {type:"text", content:"I’m not lazy… I’m on energy saving mode 🔋"},
+
+        // 🖼 Meme style (image + caption)
+        {type:"meme", img:"https://i.imgflip.com/4/1bij.jpg", caption:"Expectation: Study whole day 📚\nReality: One YouTube video → 5 hours 😭"},
+        {type:"meme", img:"https://i.imgflip.com/30b1gx.jpg", caption:"When code works on first try 😎"},
+        {type:"meme", img:"https://i.imgflip.com/26am.jpg", caption:"Me: Just 5 mins mobile\nAlso me: 2 hours later 😵"},
+        {type:"meme", img:"https://i.imgflip.com/1ur9b0.jpg", caption:"When teacher says surprise test 💀"},
+        {type:"meme", img:"https://i.imgflip.com/2fm6x.jpg", caption:"Debugging be like: Fix 1 bug → 10 new bugs 😭"}
+    ];
+
+    const random = jokes[Math.floor(Math.random() * jokes.length)];
+
+    if(random.type === "text"){
+        bot(random.content);
+    } 
+    else if(random.type === "meme"){
+        bot(`
+            <div style="text-align:center">
+                <img src="${random.img}" style="max-width:200px;border-radius:10px"><br>
+                <small>${random.caption}</small>
+            </div>
+        `);
+    }
+}
+
+
+
+function startMemory() {
+    // 8 pairs of icons
+    const icons = ["🍎","🍌","🍇","🍉","🍒","🥝","🍍","🍓"]; 
+    const pairs = [...icons, ...icons]; // duplicate for 16 boxes
+    pairs.sort(() => Math.random() - 0.5); // shuffle
+
+    openOverlay(`
+        <h2>Memory Game 🧠</h2>
+        <p>Find all matching pairs!</p>
+        <div id="memoryGrid" style="
+            display:grid;
+            grid-template-columns:repeat(4, 100px);
+            grid-template-rows:repeat(4, 100px);
+            gap:15px;
+            justify-content:center;
+            margin-top:20px;
+        "></div>
+        <p id="score">Score: 0</p>
+    `);
+
+    const grid = document.getElementById("memoryGrid");
+    const scoreEl = document.getElementById("score");
+    let firstCard = null;
+    let secondCard = null;
+    let score = 0;
+    let lock = false; // prevent clicking while checking
+
+    pairs.forEach((icon, index) => {
+        const box = document.createElement("div");
+        box.style.width = "100px";
+        box.style.height = "100px";
+        box.style.background = "#334155";
+        box.style.display = "flex";
+        box.style.alignItems = "center";
+        box.style.justifyContent = "center";
+        box.style.fontSize = "48px";
+        box.style.cursor = "pointer";
+        box.style.borderRadius = "12px";
+        box.dataset.icon = icon;
+        box.dataset.index = index;
+        box.innerText = ""; // initially hidden
+        grid.appendChild(box);
+
+        box.onclick = () => {
+            if(lock) return;
+            if(box === firstCard) return;
+
+            box.innerText = icon; // reveal
+
+            if(!firstCard){
+                firstCard = box;
+            } else {
+                secondCard = box;
+                lock = true;
+
+                setTimeout(() => {
+                    if(firstCard.dataset.icon === secondCard.dataset.icon){
+                        // Match
+                        score++;
+                        scoreEl.innerText = "Score: " + score;
+                        firstCard.style.background = "#22c55e"; // green for matched
+                        secondCard.style.background = "#22c55e";
+                        firstCard.onclick = null;
+                        secondCard.onclick = null;
+                        // AI voice feedback
+                        const utter = new SpeechSynthesisUtterance("Correct! Keep going!");
+                        speechSynthesis.speak(utter);
+                    } else {
+                        // Not match, hide again
+                        firstCard.innerText = "";
+                        secondCard.innerText = "";
+                        const utter = new SpeechSynthesisUtterance("Oops! Try again.");
+                        speechSynthesis.speak(utter);
+                    }
+
+                    firstCard = null;
+                    secondCard = null;
+                    lock = false;
+
+                    // Check game complete
+                    if(score === icons.length){
+                        scoreEl.innerText += " 🎉 You found all pairs!";
+                        const utter = new SpeechSynthesisUtterance("Congratulations! You completed the game!");
+                        speechSynthesis.speak(utter);
+                        bot("Memory game completed! Well done 🧠");
+                    }
+                }, 800);
+            }
+        }
+    });
+}
+
+/* Reaction */
+function startReaction(){
+    openOverlay(`
+        <div style="text-align:center;">
+            <h2 style="font-size:24px;">⚡ Color Reflex Arena</h2>
+            <p>🎯 Stop at: <b id="targetColor" style="font-size:20px;color:#10b981;"></b></p>
+
+            <div id="gameArea" style="
+                margin-top:20px;
+                padding:30px;
+                border-radius:20px;
+                background:#020617;
+                box-shadow:0 0 40px rgba(255,255,255,0.1);
+            ">
+                <div id="bulb" style="
+                    width:140px;
+                    height:140px;
+                    border-radius:50%;
+                    margin:20px auto;
+                    background:red;
+                    box-shadow:0 0 60px red;
+                    transition:all 0.3s ease;
+                "></div>
+
+                <button id="stopBtn" style="
+                    margin-top:20px;
+                    padding:12px 25px;
+                    font-size:16px;
+                    border:none;
+                    border-radius:10px;
+                    background:#ef4444;
+                    color:white;
+                    cursor:pointer;
+                ">STOP</button>
+
+                <p id="result" style="margin-top:15px;"></p>
+            </div>
+        </div>
+    `);
+
+    const colors = [
+        {name:"Red", value:"#ef4444"},
+        {name:"Blue", value:"#3b82f6"},
+        {name:"Green", value:"#22c55e"},
+        {name:"Yellow", value:"#eab308"},
+        {name:"Purple", value:"#a855f7"},
+        {name:"Orange", value:"#f97316"}
+    ];
+
+    const bulb = document.getElementById("bulb");
+    const targetEl = document.getElementById("targetColor");
+    const resultEl = document.getElementById("result");
+    const stopBtn = document.getElementById("stopBtn");
+
+    const target = colors[Math.floor(Math.random()*colors.length)];
+    targetEl.innerText = target.name;
+
+    let currentColor = null;
+    let gameActive = true;
+    
+    function speak(text){
+        speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.1;
+        utter.pitch = 1;
+        speechSynthesis.speak(utter);
+    }
+
+    let music = new Audio("/static/music/Rain.mpeg");
+    music.loop = true;
+    music.volume = 0.2;
+    music.play();
+
+    const interval = setInterval(() => {
+        if(!gameActive) return;
+        
+        const random = colors[Math.floor(Math.random()*colors.length)];
+        currentColor = random;
+
+        bulb.style.background = random.value;
+        bulb.style.boxShadow = `0 0 80px ${random.value}`;
+        overlay.style.background = random.value + "20";
+
+        speak(random.name);
+    }, 1200);
+    
+    activeIntervals.push(interval);
+
+    stopBtn.onclick = () => {
+        if(!gameActive) return;
+        
+        if(currentColor.name === target.name){
+            gameActive = false;
+            clearInterval(interval);
+            music.pause();
+            speechSynthesis.cancel();
+            resultEl.innerHTML = "🎯 PERFECT HIT! 🔥";
+            resultEl.style.color = "#10b981";
+            speak("Perfect!");
+            bot("🔥 Elite reflex timing!");
+            addScore(25);
+            playSound("success");
+            
+            stopBtn.disabled = true;
+            stopBtn.style.opacity = "0.5";
+        } else {
+            resultEl.innerHTML = `❌ Try again! It was ${currentColor.name}, need ${target.name}`;
+            resultEl.style.color = "#ef4444";
+            speak("Wrong color! Keep trying");
+            playSound("click");
+        }
+    };
+}
+
+
+
+
+
+function countMed(){
+let el=document.getElementById("medTimer")
+el.innerText=parseInt(el.innerText)+1
+}
+
+input.addEventListener("keypress",e=>{
+if(e.key==="Enter"&&!e.shiftKey){
+e.preventDefault()
+send()
+}
+})
+
+initializeApp()
+bot("Hello 👋 I’m your AI wellbeing assistant. How are you feeling today?")
+
+
+
+
+
+
+</script>
+
+</body>
+</html>

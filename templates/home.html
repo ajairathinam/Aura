@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AURA - Eye Health Monitor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+<style>
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+}
+
+.home-container {
+  text-align: center;
+  width: 100%;
+  max-width: 500px;
+  padding: var(--spacing-xl);
+}
+
+.hero {
+  margin-bottom: var(--spacing-2xl);
+}
+
+.logo-large {
+  font-size: 64px;
+  margin-bottom: var(--spacing-lg);
+  animation: fadeIn 0.6s ease-out;
+}
+
+h1 {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: var(--spacing-md);
+  font-size: var(--font-size-3xl);
+}
+
+.subtitle {
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+  margin-bottom: var(--spacing-2xl);
+  line-height: 1.8;
+}
+
+.login-options {
+  display: grid;
+  gap: var(--spacing-lg);
+}
+
+.login-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-xl);
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+.login-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--primary);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(37, 99, 235, 0.2);
+}
+
+.card-icon {
+  font-size: 40px;
+  margin-bottom: var(--spacing-md);
+}
+
+.card-title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin-bottom: var(--spacing-sm);
+}
+
+.card-description {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.footer {
+  margin-top: var(--spacing-2xl);
+  padding-top: var(--spacing-xl);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-tertiary);
+  font-size: var(--font-size-xs);
+}
+
+@media (max-width: 768px) {
+  .home-container {
+    padding: var(--spacing-lg);
+  }
+  
+  h1 {
+    font-size: var(--font-size-2xl);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="home-container">
+  <div class="hero">
+    <div class="logo-large">👁️</div>
+    <h1>AURA</h1>
+    <p class="subtitle">Adaptive User Response Assistant<br>for Workplace Wellbeing</p>
+  </div>
+
+  <div class="login-options">
+    <a href="/emp_list" class="login-card">
+      <div class="card-icon">👤</div>
+      <div class="card-title">Employee Login</div>
+      <div class="card-description">Monitor your eye health and take breaks</div>
+    </a>
+
+    <a href="/hr_list" class="login-card">
+      <div class="card-icon">📊</div>
+      <div class="card-title">HR Dashboard</div>
+      <div class="card-description">View employee wellness metrics</div>
+    </a>
+  </div>
+
+  <div class="footer">
+    <p>Workplace Eye Health & Wellness System</p>
+  </div>
+</div>
+
+<!-- Include Stress Detection Notification System -->
+{% include 'notification.html' %}
+
+</body>
+</html>

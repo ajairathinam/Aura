@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>HR Dashboard - AURA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+<style>
+.dashboard-header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  padding: var(--spacing-lg) var(--spacing-xl);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.dashboard-brand {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.dashboard-user a {
+  color: var(--secondary);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.dashboard-user a:hover {
+  color: var(--primary);
+}
+
+.container-dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--spacing-xl);
+}
+
+h1 {
+  margin-bottom: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.employees-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-lg);
+}
+
+.employee-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-lg);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.employee-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.15);
+  transform: translateY(-4px);
+}
+
+.employee-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.employee-avatar {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.employee-name {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.employee-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.info-label {
+  color: var(--text-tertiary);
+}
+
+.action-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--border-color);
+}
+
+.btn-action {
+  padding: var(--spacing-md);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  transition: all 0.3s ease;
+  text-decoration: none;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+}
+
+.btn-view {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-view:hover {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-history {
+  background: var(--secondary);
+  color: white;
+}
+
+.btn-history:hover {
+  background: #0891b2;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-reset {
+  background: #ef4444 !important;
+  color: white !important;
+}
+
+.btn-reset:hover {
+  background: #dc2626 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3) !important;
+}
+
+.empty-state {
+  text-align: center;
+  padding: var(--spacing-2xl);
+  color: var(--text-secondary);
+}
+
+.empty-state-icon {
+  font-size: 48px;
+  margin-bottom: var(--spacing-lg);
+}
+
+@media (max-width: 768px) {
+  .dashboard-header {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  .employees-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .action-buttons {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================= ADD EMPLOYEE BUTTON ================= */
+
+.top-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.btn-add-employee {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--font-size-base);
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.btn-add-employee:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(37, 99, 235, 0.3);
+}
+
+.btn-add-employee:active {
+  transform: translateY(0);
+}
+
+/* ================= MODAL STYLES ================= */
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.modal.show {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-2xl);
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-color);
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 24px;
+  transition: color 0.3s ease;
+}
+
+.modal-close:hover {
+  color: var(--primary);
+}
+
+.form-group {
+  margin-bottom: var(--spacing-lg);
+}
+
+.form-label {
+  display: block;
+  margin-bottom: var(--spacing-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.form-input {
+  width: 100%;
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-size-base);
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-error {
+  color: #ef4444;
+  font-size: var(--font-size-sm);
+  margin-top: var(--spacing-xs);
+  display: none;
+}
+
+.form-error.show {
+  display: block;
+}
+
+.form-success {
+  color: #10b981;
+  font-size: var(--font-size-sm);
+  margin-top: var(--spacing-xs);
+  display: none;
+}
+
+.form-success.show {
+  display: block;
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-2xl);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--font-size-base);
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(37, 99, 235, 0.3);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--font-size-base);
+  transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-right: var(--spacing-sm);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .modal-content {
+    padding: var(--spacing-lg);
+    max-width: 100%;
+  }
+  
+  .modal-actions {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard-header">
+  <div class="dashboard-brand">📊 AURA - HR Dashboard</div>
+  <div class="dashboard-user">
+    <span>👤 HR Manager</span>
+    <a href="/">Logout</a>
+  </div>
+</div>
+
+<div class="container-dashboard">
+  <div class="top-actions">
+    <h1>👥 Employee Wellness Monitoring</h1>
+    <button class="btn-add-employee" onclick="openAddEmployeeModal()">
+      ➕ Add Employee
+    </button>
+  </div>
+
+  {% if employees %}
+  <div class="employees-grid">
+    {% for e in employees %}
+    <div class="employee-card">
+      <div class="employee-header">
+        <div class="employee-avatar">👤</div>
+        <div>
+          <div class="employee-name">{{ e.name if e.name else e.username }}</div>
+          <div style="font-size: var(--font-size-sm); color: var(--text-secondary);">@{{ e.username }}</div>
+        </div>
+      </div>
+
+      <div class="employee-info">
+        <div class="info-row">
+          <span class="info-label">Employee ID:</span>
+          <span>#{{ e.id }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Status:</span>
+          <span style="color: var(--success);">🟢 Active</span>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <a href="/employee_data/{{ e.id }}" class="btn-action btn-view">
+          📊 View Logs
+        </a>
+        <a href="/employee_history/{{ e.id }}" class="btn-action btn-history">
+          ☕ Break History
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">📭</div>
+    <p>No employees found</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ================= ADD EMPLOYEE MODAL ================= -->
+<div id="addEmployeeModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">
+        👤 Create New Employee
+      </div>
+      <button class="modal-close" onclick="closeAddEmployeeModal()">✕</button>
+    </div>
+
+    <form id="addEmployeeForm">
+      <div class="form-group">
+        <label class="form-label">Employee Name</label>
+        <input 
+          type="text" 
+          id="employeeName" 
+          class="form-input" 
+          placeholder="John Doe"
+          required
+        >
+        <div class="form-error" id="nameError"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input 
+          type="text" 
+          id="employeeUsername" 
+          class="form-input" 
+          placeholder="john_doe"
+          required
+        >
+        <div class="form-error" id="usernameError"></div>
+        <div class="form-success" id="usernameSuccess"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input 
+          type="password" 
+          id="employeePassword" 
+          class="form-input" 
+          placeholder="••••••••"
+          required
+        >
+        <div class="form-error" id="passwordError"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button 
+          type="submit" 
+          class="btn-primary" 
+          id="submitBtn"
+          onclick="submitAddEmployee(event)"
+        >
+          Create Employee
+        </button>
+        <button 
+          type="button" 
+          class="btn-secondary"
+          onclick="closeAddEmployeeModal()"
+        >
+          Cancel
+        </button>
+      </div>
+
+      <div class="form-error" id="formError"></div>
+    </form>
+  </div>
+</div>
+
+<!-- Include Stress Detection Notification System -->
+{% include 'notification.html' %}
+
+<script>
+  // ================= MODAL FUNCTIONS =================
+  
+  function openAddEmployeeModal() {
+    document.getElementById('addEmployeeModal').classList.add('show');
+    document.getElementById('addEmployeeForm').reset();
+    clearAllErrors();
+  }
+
+  function closeAddEmployeeModal() {
+    document.getElementById('addEmployeeModal').classList.remove('show');
+    document.getElementById('addEmployeeForm').reset();
+    clearAllErrors();
+  }
+
+  // ================= FORM VALIDATION =================
+  
+  function clearAllErrors() {
+    document.getElementById('nameError').classList.remove('show');
+    document.getElementById('usernameError').classList.remove('show');
+    document.getElementById('passwordError').classList.remove('show');
+    document.getElementById('usernameSuccess').classList.remove('show');
+    document.getElementById('formError').classList.remove('show');
+  }
+
+  function showError(fieldId, message) {
+    const errorEl = document.getElementById(fieldId + 'Error');
+    if (errorEl) {
+      errorEl.textContent = message;
+      errorEl.classList.add('show');
+    }
+  }
+
+  document.getElementById('employeeUsername').addEventListener('blur', async function() {
+    const username = this.value.trim();
+    if (!username) {
+      showError('username', 'Username is required');
+      return;
+    }
+
+    if (username.length < 3) {
+      showError('username', 'Username must be at least 3 characters');
+      return;
+    }
+
+    // Check if username is unique
+    try {
+      const response = await fetch('/check_username', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username })
+      });
+
+      const data = await response.json();
+      
+      if (data.exists) {
+        showError('username', 'Username already exists. Choose a different one.');
+      } else {
+        const errorEl = document.getElementById('usernameError');
+        const successEl = document.getElementById('usernameSuccess');
+        errorEl.classList.remove('show');
+        successEl.textContent = '✓ Username available';
+        successEl.classList.add('show');
+      }
+    } catch (error) {
+      console.error('Error checking username:', error);
+    }
+  });
+
+  // ================= FORM SUBMISSION =================
+  
+  async function submitAddEmployee(event) {
+    event.preventDefault();
+    clearAllErrors();
+
+    const name = document.getElementById('employeeName').value.trim();
+    const username = document.getElementById('employeeUsername').value.trim();
+    const password = document.getElementById('employeePassword').value.trim();
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Validation
+    if (!name) {
+      showError('name', 'Employee name is required');
+      return;
+    }
+
+    if (name.length < 2) {
+      showError('name', 'Name must be at least 2 characters');
+      return;
+    }
+
+    if (!username) {
+      showError('username', 'Username is required');
+      return;
+    }
+
+    if (username.length < 3) {
+      showError('username', 'Username must be at least 3 characters');
+      return;
+    }
+
+    if (!password) {
+      showError('password', 'Password is required');
+      return;
+    }
+
+    if (password.length < 6) {
+      showError('password', 'Password must be at least 6 characters');
+      return;
+    }
+
+    // Submit
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner"></span>Creating...';
+
+    try {
+      const response = await fetch('/add_employee', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: name,
+          username: username,
+          password: password
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.status === 'ok') {
+        // Close modal
+        closeAddEmployeeModal();
+        
+        // Show success message
+        alert(`✅ Employee "${name}" created successfully!`);
+        
+        // Reload employee list
+        location.reload();
+      } else {
+        // Show error
+        if (data.message) {
+          document.getElementById('formError').textContent = '❌ ' + data.message;
+          document.getElementById('formError').classList.add('show');
+        }
+      }
+    } catch (error) {
+      console.error('Error creating employee:', error);
+      document.getElementById('formError').textContent = '❌ Error creating employee. Please try again.';
+      document.getElementById('formError').classList.add('show');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = 'Create Employee';
+    }
+  }
+
+  // Close modal on outside click
+  window.onclick = function(event) {
+    const addModal = document.getElementById('addEmployeeModal');
+    
+    if (event.target === addModal) {
+      closeAddEmployeeModal();
+    }
+  }
+</script>

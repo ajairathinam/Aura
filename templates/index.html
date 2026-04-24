@@ -1,0 +1,114 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Eye Strain Monitor</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        table, th, td {
+            border: 1px solid black;
+            border-collapse: collapse;
+            padding: 8px;
+            text-align: center;
+        }
+        th { background-color: #f2f2f2; }
+        body { font-family: Arial, sans-serif; }
+        canvas { max-width: 600px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h2>Live Eye Metrics</h2>
+    <img src="/video" width="480" height="360" alt="Camera Feed">
+
+    <table>
+        <tr>
+            <th>Blink Count</th>
+            <th>Time (s)</th>
+            <th>Eye Redness (%)</th>
+            <th>Sclera Darkness (%)</th>
+            <th>Stress Level</th>
+            <th>Strain Level</th>
+        </tr>
+        <tr>
+            <td id="blink">0</td>
+            <td id="time">0</td>
+            <td id="redness">0</td>
+            <td id="darkness">0</td>
+            <td id="stress">Medium</td>
+            <td id="strain">Medium</td>
+        </tr>
+    </table>
+
+    <canvas id="stressChart"></canvas>
+
+    <script>
+        let lastStress = "Medium";
+        const timestamps = [];
+        const stressData = [];
+        const strainData = [];
+
+        // Initialize Chart.js
+        const ctx = document.getElementById('stressChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: timestamps,
+                datasets: [
+                    { label: 'Stress', data: stressData, borderColor: 'red', fill: false },
+                    { label: 'Strain', data: strainData, borderColor: 'blue', fill: false }
+                ]
+            },
+            options: {
+                scales: { y: { min: 0, max: 100 } }
+            }
+        });
+
+        async function fetchData() {
+            try {
+                const res = await fetch('/data');
+                const data = await res.json();
+
+                // Update table
+                document.getElementById('blink').innerText = data.blink_count;
+                document.getElementById('time').innerText = data.time_sec;
+                document.getElementById('redness').innerText = data.eye_redness;
+                document.getElementById('darkness').innerText = data.sclera_darkness;
+                document.getElementById('stress').innerText = data.stress_level;
+                document.getElementById('strain').innerText = data.strain_level;
+
+                // Update chart every second
+                const now = new Date().toLocaleTimeString();
+                timestamps.push(now);
+                stressData.push(data.stress_level === "High" ? 100 : 50);
+                strainData.push(data.strain_level === "High" ? 100 : 50);
+                if (timestamps.length > 60) { // keep last 60 points
+                    timestamps.shift();
+                    stressData.shift();
+                    strainData.shift();
+                }
+                chart.update();
+
+                // Desktop notification
+                if (data.stress_level === "High" && lastStress !== "High") {
+                    if (Notification.permission === "granted") {
+                        new Notification("⚠ Eye Stress Alert!", {
+                            body: "Your stress level is HIGH! Take a break.",
+                            icon: "/static/eye_icon.png"
+                        });
+                    }
+                }
+                lastStress = data.stress_level;
+
+            } catch(err) { console.error(err); }
+        }
+
+        // Request notification permission
+        if (Notification.permission !== "granted") {
+            Notification.requestPermission();
+        }
+
+        // Fetch live data every second
+        setInterval(fetchData, 1000);
+    </script>
+</body>
+</html>

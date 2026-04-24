@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Logging In - AURA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+<style>
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #00c6ff 100%);
+  background-size: 400% 400%;
+  animation: gradientBg 8s ease infinite;
+  font-family: inherit;
+}
+
+@keyframes gradientBg {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.loading-container {
+  text-align: center;
+  animation: fadeIn 0.6s ease-out;
+}
+
+.logo {
+  font-size: 72px;
+  margin-bottom: var(--spacing-lg);
+  animation: bounce 1s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.loading-title {
+  color: white;
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  margin-bottom: var(--spacing-md);
+}
+
+.loading-subtitle {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--spacing-xl);
+}
+
+.user-display {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: var(--font-size-base);
+  margin-bottom: var(--spacing-2xl);
+}
+
+.user-name {
+  color: #00f5d4;
+  font-weight: 700;
+  font-size: var(--font-size-lg);
+}
+
+.spinner {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+.spinner-dot {
+  width: 12px;
+  height: 12px;
+  background: white;
+  border-radius: 50%;
+  animation: spin 1.4s infinite ease-in-out;
+}
+
+.spinner-dot:nth-child(1) {
+  animation-delay: -0.4s;
+}
+
+.spinner-dot:nth-child(2) {
+  animation-delay: -0.2s;
+}
+
+.spinner-dot:nth-child(3) {
+  animation-delay: 0s;
+}
+
+@keyframes spin {
+  0%, 80%, 100% {
+    transform: scale(0);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.loading-bar {
+  width: 200px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  margin: 0 auto var(--spacing-lg);
+  overflow: hidden;
+}
+
+.loading-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00f5d4, #00bbf9);
+  animation: fillBar 3s ease-out forwards;
+}
+
+@keyframes fillBar {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+.status-text {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--font-size-sm);
+  margin-top: var(--spacing-lg);
+}
+
+@media (max-width: 768px) {
+  .logo {
+    font-size: 60px;
+  }
+
+  .loading-title {
+    font-size: var(--font-size-xl);
+  }
+
+  .loading-subtitle {
+    font-size: var(--font-size-base);
+  }
+
+  .loading-bar {
+    width: 150px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="loading-container">
+  <div class="logo">👁️</div>
+  
+  <h1 class="loading-title">Welcome to AURA</h1>
+  <p class="loading-subtitle">Eye Health Monitor</p>
+  
+  <div class="user-display">
+    <p>Logging in as <span class="user-name">{{ username }}</span></p>
+  </div>
+
+  <div class="spinner">
+    <div class="spinner-dot"></div>
+    <div class="spinner-dot"></div>
+    <div class="spinner-dot"></div>
+  </div>
+
+  <div class="loading-bar">
+    <div class="loading-bar-fill"></div>
+  </div>
+
+  <p class="status-text">Starting your monitoring session...</p>
+</div>
+
+<script>
+  // Redirect to dashboard after 3 seconds
+  setTimeout(() => {
+    window.location.href = '/employee_dashboard';
+  }, 3000);
+</script>
+
+</body>
+
+</html>
